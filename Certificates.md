@@ -11,16 +11,17 @@ openssl pkcs12 -legacy -in my_certificate.p12 -clcerts -nokeys -out client_certi
 openssl pkcs12 -legacy -in my_certificate.p12 -clcerts -nocerts -out client_certificate.key
 ```
 
-Use a strong password! Once you have the certificate and key, copy them to a directory in your app called `config/certs`. You also need an intermediate certificate, but don't worry about that—the Bankid gem ships with intermediate certifications for both production and development, builds your chain, and will update intermediates whenever new ones are released.
+Use a strong password! Once you have the certificate and key, copy them to a directory in your app called `config/certs`. You also need an [intermediate certificate](https://www.bankid.com/en/utvecklare/guider/teknisk-integrationsguide/miljoer), but don't worry about that—the Bankid gem ships with intermediate certifications for both production and development, builds your chain, and will update intermediates whenever new ones are released.
 
 ## Development mode
 
-The gem looks for a certificate and a key in these default locations:
+In dev mode, or if you don't have a production certificate yet, you can use the development/testing ones. They ship with the gem. In order to use these certificates, put this in your `development.rb`:
 
-./config/certs/#{environment}_client_certificate.pem
-./config/certs/#{environment}_client_certificate.key
-If you're upgrading from 0.1.x and want to convert an existing p12 key, it's pretty straightforward:
+```ruby
+config.bankid.environment = :development
+config.bankid.cert_password = "qwerty123"
+```
 
-That should hopefully get things running again.
+(That password looks bogus but it's actually important: that's the one they use for the cert so don't change it.)
 
-This gem includes the issuer certificate as well: you'll find the development cert in (gem path)/config/development_bankid_certificate.pem and production (gem path)/config/production_bankid_certificate.pem). These are loaded unless you've provided your own in your app's config/certs path. Also included are the development p12 and pem/key files from [this page](https://www.bankid.com/en/utvecklare/guider/teknisk-integrationsguide/miljoer) so you can run with demo certificates in test and production.
+These certificates won't accept your real BankID, though! In order to verify yourself you'll have to switch your BankID client software to test mode and obtain a fake BankID from the test bank, as documented [here](https://www.bankid.com/en/utvecklare/test/skaffa-testbankid). It's kind of a hassle since you can't dual-wield a real BankID and a fake one, so ideally you should have a dedicated device for testing.
