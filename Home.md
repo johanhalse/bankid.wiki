@@ -1,0 +1,1 @@
+Welcome to the Bankid wiki! This is the documentation for how to get started and use the Bankid gem for easy authentication and signatures using Ruby on Rails.
