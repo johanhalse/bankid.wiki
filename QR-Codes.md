@@ -46,3 +46,13 @@ export default class extends Controller {
 This controller, when attached to a form, submits every two seconds. Why a form? Because forms, when using Turbo, allow you to quickly and easily replace content on the page using [Turbo streams](https://turbo.hotwired.dev/handbook/streams). Set the `data-turbo-stream="true"` attribute on your form and it will fetch the view as a turbo stream, letting you update the QR code without touching the rest of the page.
 
 Why only submit when focused? If your user is on a mobile device like a phone or a tablet, you have to supply them with an autostart link in addition to the QR code. The autostart link will open the BankID application on the same device, putting your web page in the background while the user authenticates. Some devices will happily fire intervals in the background, and BankID only lets you read a completed order once: any subsequent reads will return "No such order." That's not good, especially since most devices will trigger a page refresh upon returning to the page. You'll want to save the final `collect` call for that refresh.
+
+## Autostart link
+
+There's a convenience function available for the autostart link:
+
+```erb
+<% link_to "Sign in on this device", @bankid_secret.autostart_link(request.url) %>
+```
+
+`request.url` in the example above tells the autostart link to return the user to that url when signing is complete. Using `request.url` is probably a good idea: if the return url is different than the one the user was originally on, the BankID application will open a new browser tab over it and confuse everyone. But your use case might be different, so it's configurable.
